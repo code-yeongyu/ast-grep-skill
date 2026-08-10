@@ -20,10 +20,27 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SKILL_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
-HELPER="python3 $SKILL_DIR/scripts/ast_grep_helper.py"
+
+# Git Bash / MSYS: convert the POSIX-style path (/c/Users/...) to a Windows
+# path (C:/Users/...) so the native Windows `python3` can find the helper.
+# On real POSIX (Linux/macOS/WSL) cygpath may not exist -> keep the path as-is.
+if command -v cygpath >/dev/null 2>&1; then
+  PY_SKILL_DIR="$(cygpath -m "$SKILL_DIR")"
+else
+  PY_SKILL_DIR="$SKILL_DIR"
+fi
+HELPER="python3 $PY_SKILL_DIR/scripts/ast_grep_helper.py"
 
 OUTPUT_DIR="$(mktemp -d -t ast-grep-skill-smoke-XXXXXX)"
 trap 'rm -rf "$OUTPUT_DIR"' EXIT
+
+# Windows-native python3 cannot read MSYS paths (/tmp/...), so keep a
+# Windows-form copy of OUTPUT_DIR for env vars and helper invocations.
+if command -v cygpath >/dev/null 2>&1; then
+  PY_OUTPUT_DIR="$(cygpath -m "$OUTPUT_DIR")"
+else
+  PY_OUTPUT_DIR="$OUTPUT_DIR"
+fi
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 pass() { echo "PASS: $*"; }
@@ -115,7 +132,7 @@ pass "install.sh syntax + --help"
 # 11. SKILL.md frontmatter
 python3 - <<PY
 import re, sys
-src = open("$SKILL_DIR/SKILL.md").read()
+src = open("$PY_SKILL_DIR/SKILL.md").read()
 assert src.startswith("---\n"), "SKILL.md must start with YAML frontmatter"
 end = src.find("\n---\n", 4)
 assert end > 0, "SKILL.md missing closing ---"
@@ -133,7 +150,7 @@ for f in references/install.md references/patterns.md references/pitfalls.md \
 done
 pass "all references present"
 
-python3 - "$SKILL_DIR" <<'PY' || fail "Korean characters found in skill content"
+python3 - "$PY_SKILL_DIR" <<'PY' || fail "Korean characters found in skill content"
 import pathlib, re, sys
 root = pathlib.Path(sys.argv[1])
 hangul = re.compile(r"[\uac00-\ud7a3]")
