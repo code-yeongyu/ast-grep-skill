@@ -21,7 +21,7 @@
   Force one method: scoop | winget | choco | npm | cargo | pip | github
 
 .PARAMETER Version
-  Pin a specific version when downloading from GitHub. Default: 0.43.0
+  Pin a specific version when downloading from GitHub. Default: 0.51.4
 
 .PARAMETER NoFallback
   Don't fall back to GitHub zip; fail if all package managers miss
@@ -32,12 +32,12 @@
 .EXAMPLE
   .\install.ps1
   .\install.ps1 -Method scoop
-  .\install.ps1 -Version 0.42.0 -Method github
+  .\install.ps1 -Version 0.51.4 -Method github
 #>
 
 param(
     [string]$Method = "",
-    [string]$Version = "0.43.0",
+    [string]$Version = "0.51.4",
     [switch]$NoFallback,
     [switch]$Quiet
 )
