@@ -122,7 +122,7 @@ bash tests/smoke.sh        # POSIX (macOS / Linux / WSL / Git Bash)
 pwsh tests/smoke.ps1       # Windows (PowerShell 5.1+ or 7+)
 ```
 
-CI runs the matrix on every push: `{macos-latest, ubuntu-latest, ubuntu-22.04, windows-latest}` × `{Python 3.9, 3.10, 3.11, 3.12, 3.13}` plus a syntax-floor check on Python 3.9 and 3.10.
+CI runs the matrix on every push: `{macos-latest, ubuntu-latest, ubuntu-24.04, windows-latest}` × `{Python 3.9, 3.10, 3.11, 3.12, 3.13}` plus a syntax-floor check on Python 3.9 and 3.10.
 
 ## License
 
